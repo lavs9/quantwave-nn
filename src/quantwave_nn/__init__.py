@@ -1,30 +1,67 @@
-"""quantwave-nn: PyTorch models, TIN/KAN bridges, and leakage-free benchmarks on QuantWave."""
+"""PyTorch neural-network models, TIN/KAN bridges, and leakage-free benchmarks on QuantWave."""
 
-from .datasets import WindowedFoldData, build_fold_data
+from .datasets import (
+    DriftTriggeredRetrainer,
+    QuantWaveTorchDataset,
+    WindowedFoldData,
+    add_cyclical_encodings,
+    build_all_folds,
+    build_fold_data,
+    build_multi_asset_fold,
+    build_volume_bar_records,
+    denormalize_revin_predictions,
+    make_dataloaders,
+    prepare_labels,
+)
 from .models import (
     CausalMHAttentionNet,
     Conv1dNet,
     LstmNet,
     MlpNet,
     RegimeGatedEnsemble,
+    TinStemNet,
 )
 from .tin_layers import (
+    FuzzyEncodingLayer,
+    KanTorchAdapter,
+    LearnableAtrLayer,
+    LearnableBollingerLayer,
     LearnableEmaLayer,
+    LearnableKalmanLayer,
+    LearnableMacdLayer,
     LearnableRsiLayer,
     load_kan_from_json,
     save_kan_to_json,
+    verify_kan_json_parity,
 )
 
 __all__ = [
     "CausalMHAttentionNet",
     "Conv1dNet",
+    "DriftTriggeredRetrainer",
+    "FuzzyEncodingLayer",
+    "KanTorchAdapter",
+    "LearnableAtrLayer",
+    "LearnableBollingerLayer",
     "LearnableEmaLayer",
+    "LearnableKalmanLayer",
+    "LearnableMacdLayer",
     "LearnableRsiLayer",
     "LstmNet",
     "MlpNet",
+    "QuantWaveTorchDataset",
     "RegimeGatedEnsemble",
+    "TinStemNet",
     "WindowedFoldData",
+    "add_cyclical_encodings",
+    "build_all_folds",
     "build_fold_data",
+    "build_multi_asset_fold",
+    "build_volume_bar_records",
+    "denormalize_revin_predictions",
     "load_kan_from_json",
+    "make_dataloaders",
+    "prepare_labels",
     "save_kan_to_json",
+    "verify_kan_json_parity",
 ]

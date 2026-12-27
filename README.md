@@ -1,16 +1,16 @@
 # quantwave-nn
 
-PyTorch neural-network models, learnable **TIN / KAN** bridges, and leakage-free financial benchmarks built on top of [`quantwave`](https://github.com/lavs9/quantwave).
+PyTorch neural-network models, learnable **TIN / KAN / Fuzzy** autograd bridges, and leakage-free financial benchmarks built on top of [`quantwave`](https://github.com/lavs9/quantwave).
 
 ## Why a Separate Repo?
 
 `quantwave` stays lean, pure Rust (`unsafe_code = "forbid"`, `panic = "deny"`), Polars-native, and WASM-small — owning **framework-agnostic, zero-PyTorch** causal primitives (`Next<T>` streaming == batch parity).
 
 `quantwave-nn` owns **framework-specific deep learning**:
-- `torch.nn.Module` / `torch.autograd.Function` bridges around QuantWave's differentiable `TIN` indicators (`DifferentiableEma`, `DifferentiableRsi`, …) and `KanNetwork` JSON export.
-- Leakage-free `DataLoader` pipelines built from `quantwave.ml.WindowedTensorBuilder`, causal normalizers (`RollingZScore`, `RollingRobustMad`, `ExpandingScaler`, `RevIn`), `quantwave.feature_screener`, `quantwave.feature_labels`, and `quantwave.feature_splits.purged_kfold`.
-- Reference backbones with **proper causal masking and positional encodings**: `MLP`, `Conv1DNet` (`channel_major`), `LSTMNet`, `MHAttentionNet` (causal + sinusoidal/cyclical encodings), and `RegimeGatedEnsemble`.
-- Reproducible benchmarks inspired by *Neural Networks for Algorithmic Trading with MQL5* — without its overlapping-window leakage, global normalizer leakage, or un-frozen live `BatchNorm` drift.
+- **TIN / Fuzzy / KAN bridges (`tin_layers.py`)**: PyTorch `nn.Module` + `autograd.Function` wrappers for `DifferentiableEma`, `DifferentiableRsi`, `DifferentiableMacd`, `DifferentiableAtr`, `DifferentiableBollinger`, `DifferentiableKalman`, and `FuzzyEncoder`, plus `KanTorchAdapter` with JSON round-trip parity verification for pure-Rust/WASM serving.
+- **Leakage-free datasets & drift loops (`datasets.py`)**: Purged K-fold `WindowedFoldData` + `build_all_folds` + `QuantWaveTorchDataset` / `make_dataloaders`, strict pre-test causal prefix scaling (`ExpandingScaler`, `RollingZScore`, `RollingRobustMad`, `RevIn` with exact denormalization), `triple_barrier` / `meta_labels` / `sample_weights`, `build_multi_asset_fold`, `build_volume_bar_records`, `add_cyclical_encodings`, and `DriftTriggeredRetrainer`.
+- **Causal architectures (`models.py`)**: `MlpNet`, strictly **left-padded causal** `Conv1dNet`, multi-layer `LstmNet`, `CausalMHAttentionNet` (sinusoidal + optional cyclical positional encodings, causal mask, key-padding mask), `TinStemNet` (end-to-end learnable indicator stem), and batched `RegimeGatedEnsemble`.
+- **Institutional benchmarks (`benchmark.py`)**: Multi-regime OHLCV (or custom `--data` CSV/Parquet for NIFTY/EURUSD) with `triple_barrier`, `sample_weights`, `purged_kfold`, early stopping, and QuantWave **`PSR` / `DSR` / `PBO`** validation metrics.
 
 ## Install
 
@@ -18,18 +18,17 @@ PyTorch neural-network models, learnable **TIN / KAN** bridges, and leakage-free
 pip install -e ".[dev]"
 ```
 
-Requires `quantwave>=0.14.0` (installed automatically from PyPI with the causal ML building blocks: `WindowedTensorBuilder`, `RollingZScore`, `FuzzyEncoder`, `DriftMonitor`, `feature_screener`).
+Requires `quantwave>=0.14.0` (installed automatically from PyPI). For CPU-only PyTorch:
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e ".[dev]"
+```
 
 ## Quick Start
 
 ```bash
 pytest -v
-python -m quantwave_nn.benchmark
+python -m quantwave_nn.benchmark --rows 1200 --epochs 8
+python -m quantwave_nn.benchmark --data path/to/nifty_ohlcv.parquet
 ```
-
-## Architecture
-
-- `src/quantwave_nn/datasets.py` — causal windowing + fold-safe normalization + `purged_kfold` `DataLoader` builder.
-- `src/quantwave_nn/tin_layers.py` — PyTorch `nn.Module` wrappers over `quantwave.ml.Differentiable*` + `KanNetwork` JSON round-trip helpers.
-- `src/quantwave_nn/models.py` — `MlpNet`, `Conv1dNet`, `LstmNet`, `CausalMHAttentionNet`, `RegimeGatedEnsemble`.
-- `src/quantwave_nn/benchmark.py` — end-to-end leak-free comparison script (`MLP` vs `Conv1D` vs `LSTM` vs `CausalMHAttention`).
