@@ -10,7 +10,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from quantwave.ml import route_regime_experts, sinusoidal_position_encoding
 
@@ -22,7 +23,8 @@ def _require_torch() -> Any:
         return torch
     except ImportError as exc:
         raise ImportError(
-            "PyTorch is required for quantwave_nn.models. Install with `pip install 'quantwave-nn[torch]'`."
+            "PyTorch is required for quantwave_nn.models. "
+            "Install with `pip install 'quantwave-nn[torch]'`."
         ) from exc
 
 
@@ -89,9 +91,7 @@ class LstmNet:
         class _Net(nn.Module):
             def __init__(self) -> None:
                 super().__init__()
-                self.lstm = nn.LSTM(
-                    input_size=num_features, hidden_size=hidden, batch_first=True
-                )
+                self.lstm = nn.LSTM(input_size=num_features, hidden_size=hidden, batch_first=True)
                 self.head = nn.Linear(hidden, out_dim)
 
             def forward(self, x: Any) -> Any:

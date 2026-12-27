@@ -16,15 +16,15 @@ from .tin_layers import (
 )
 
 __all__ = [
-    "WindowedFoldData",
-    "build_fold_data",
-    "MlpNet",
-    "Conv1dNet",
-    "LstmNet",
     "CausalMHAttentionNet",
-    "RegimeGatedEnsemble",
+    "Conv1dNet",
     "LearnableEmaLayer",
     "LearnableRsiLayer",
+    "LstmNet",
+    "MlpNet",
+    "RegimeGatedEnsemble",
+    "WindowedFoldData",
+    "build_fold_data",
     "load_kan_from_json",
     "save_kan_to_json",
 ]

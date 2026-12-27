@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import polars as pl
 import torch
-
 from quantwave.feature_labels import forward_returns
 
 from .datasets import build_fold_data
@@ -33,7 +32,14 @@ def _synthetic_ohlcv(n: int = 1200, seed: int = 42) -> pl.DataFrame:
     return forward_returns(df, horizons=(1,), price="close")
 
 
-def _train_and_eval(model: torch.nn.Module, x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray, y_te: np.ndarray, epochs: int = 10) -> float:
+def _train_and_eval(
+    model: torch.nn.Module,
+    x_tr: np.ndarray,
+    y_tr: np.ndarray,
+    x_te: np.ndarray,
+    y_te: np.ndarray,
+    epochs: int = 10,
+) -> float:
     torch.manual_seed(0)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = torch.nn.MSELoss()
@@ -57,14 +63,24 @@ def _train_and_eval(model: torch.nn.Module, x_tr: np.ndarray, y_tr: np.ndarray, 
 def main() -> None:
     df = _synthetic_ohlcv()
     features = ["ret_1", "vol_20", "mom_5", "mom_20"]
-    bm = build_fold_data(df, features, "fwd_ret_1", seq_len=16, layout="bar_major", n_splits=4, fold=2)
-    cm = build_fold_data(df, features, "fwd_ret_1", seq_len=16, layout="channel_major", n_splits=4, fold=2)
+    bm = build_fold_data(
+        df, features, "fwd_ret_1", seq_len=16, layout="bar_major", n_splits=4, fold=2
+    )
+    cm = build_fold_data(
+        df, features, "fwd_ret_1", seq_len=16, layout="channel_major", n_splits=4, fold=2
+    )
     n_feat = len(bm.selected_features)
 
     results = {
-        "MLP": _train_and_eval(MlpNet(16, n_feat, hidden=32), bm.x_train, bm.y_train, bm.x_test, bm.y_test),
-        "Conv1D": _train_and_eval(Conv1dNet(n_feat, channels=16), cm.x_train, cm.y_train, cm.x_test, cm.y_test),
-        "LSTM": _train_and_eval(LstmNet(n_feat, hidden=24), bm.x_train, bm.y_train, bm.x_test, bm.y_test),
+        "MLP": _train_and_eval(
+            MlpNet(16, n_feat, hidden=32), bm.x_train, bm.y_train, bm.x_test, bm.y_test
+        ),
+        "Conv1D": _train_and_eval(
+            Conv1dNet(n_feat, channels=16), cm.x_train, cm.y_train, cm.x_test, cm.y_test
+        ),
+        "LSTM": _train_and_eval(
+            LstmNet(n_feat, hidden=24), bm.x_train, bm.y_train, bm.x_test, bm.y_test
+        ),
         "CausalMHAttention": _train_and_eval(
             CausalMHAttentionNet(16, n_feat, d_model=16, n_heads=4),
             bm.x_train,

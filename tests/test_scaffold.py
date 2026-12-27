@@ -3,6 +3,7 @@
 import numpy as np
 import polars as pl
 import pytest
+from quantwave.ml import KanNetwork
 
 from quantwave_nn import (
     CausalMHAttentionNet,
@@ -16,7 +17,6 @@ from quantwave_nn import (
     load_kan_from_json,
     save_kan_to_json,
 )
-from quantwave.ml import KanNetwork
 
 
 def test_build_fold_data_is_leak_free():

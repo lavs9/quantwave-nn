@@ -15,7 +15,8 @@ def _require_torch() -> Any:
         return torch
     except ImportError as exc:
         raise ImportError(
-            "PyTorch is required for quantwave_nn.tin_layers. Install with `pip install 'quantwave-nn[torch]'`."
+            "PyTorch is required for quantwave_nn.tin_layers. "
+            "Install with `pip install 'quantwave-nn[torch]'`."
         ) from exc
 
 
@@ -32,7 +33,10 @@ def load_kan_from_json(path: str | Path) -> KanNetwork:
 
 
 class LearnableEmaLayer:
-    """PyTorch ``nn.Module`` wrapping ``quantwave.ml.DifferentiableEma`` (analytical ``dEMA/dspan``)."""
+    """PyTorch ``nn.Module`` wrapping ``quantwave.ml.DifferentiableEma``.
+
+    Uses analytical ``dEMA/dspan`` gradients.
+    """
 
     def __new__(cls, initial_span: float = 10.0, min_span: float = 1.5, max_span: float = 200.0):
         torch = _require_torch()
@@ -67,7 +71,10 @@ class LearnableEmaLayer:
 
 
 class LearnableRsiLayer:
-    """PyTorch ``nn.Module`` wrapping ``quantwave.ml.DifferentiableRsi`` (analytical ``dRSI/dspan``)."""
+    """PyTorch ``nn.Module`` wrapping ``quantwave.ml.DifferentiableRsi``.
+
+    Uses analytical ``dRSI/dspan`` gradients.
+    """
 
     def __new__(cls, initial_span: float = 14.0, min_span: float = 2.0, max_span: float = 200.0):
         torch = _require_torch()

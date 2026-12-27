@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, List, Sequence, Tuple
+from typing import TYPE_CHECKING
 
 import numpy as np
-
 from quantwave.feature_screener import screen_features
 from quantwave.feature_splits import purged_kfold
 from quantwave.ml import ExpandingScaler, WindowedTensorBuilder
@@ -19,23 +19,23 @@ if TYPE_CHECKING:
 class WindowedFoldData:
     """Strictly causal train/test arrays for one purged CV fold."""
 
-    selected_features: List[str]
+    selected_features: list[str]
     x_train: np.ndarray
     y_train: np.ndarray
     x_test: np.ndarray
     y_test: np.ndarray
-    scalers: List[ExpandingScaler]
+    scalers: list[ExpandingScaler]
 
 
 def _normalize_fold_columns(
     matrix: np.ndarray,
     train_end_idx: int,
     min_samples: int = 20,
-) -> Tuple[np.ndarray, List[ExpandingScaler]]:
+) -> tuple[np.ndarray, list[ExpandingScaler]]:
     """Fits causal ``ExpandingScaler`` strictly on train rows, then freezes for eval."""
     n_rows, n_feat = matrix.shape
     out = np.empty_like(matrix, dtype=np.float64)
-    scalers: List[ExpandingScaler] = []
+    scalers: list[ExpandingScaler] = []
 
     for f in range(n_feat):
         scaler = ExpandingScaler(min_samples=min_samples)
@@ -50,7 +50,7 @@ def _normalize_fold_columns(
 
 
 def build_fold_data(
-    df: "pl.DataFrame",
+    df: pl.DataFrame,
     feature_cols: Sequence[str],
     target_col: str,
     seq_len: int = 20,
@@ -89,7 +89,7 @@ def build_fold_data(
 
     # Fit causal scaler strictly on the contiguous prefix up to last train row before test.
     # For general K-fold, normalize train rows then freeze before transforming test rows.
-    scalers: List[ExpandingScaler] = []
+    scalers: list[ExpandingScaler] = []
     norm_train = np.empty((len(train_idx), len(selected)), dtype=np.float64)
     norm_test = np.empty((len(test_idx), len(selected)), dtype=np.float64)
     for f in range(len(selected)):

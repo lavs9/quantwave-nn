@@ -14,7 +14,7 @@ PyTorch neural-network models, learnable **TIN / KAN** bridges, and leakage-free
 
 ## Install
 
-> **Note:** Until `quantwave>=0.14.0` is published on PyPI with the `quantwave-32no.1–.6` ML building blocks (`WindowedTensorBuilder`, `RollingZScore`, `FuzzyEncoder`, `DriftMonitor`, `feature_screener`), install `quantwave` from your local checkout:
+> **Note:** Until `quantwave>=0.14.0` is published on PyPI with the causal ML building blocks (`WindowedTensorBuilder`, `RollingZScore`, `FuzzyEncoder`, `DriftMonitor`, `feature_screener`), install `quantwave` from your local checkout:
 
 ```bash
 pip install -e ../quantwave
