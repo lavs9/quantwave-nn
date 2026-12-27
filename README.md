@@ -1,5 +1,10 @@
 # quantwave-nn
 
+[![PyPI version](https://img.shields.io/pypi/v/quantwave-nn?color=blue)](https://pypi.org/project/quantwave-nn/)
+[![Python versions](https://img.shields.io/pypi/pyversions/quantwave-nn)](https://pypi.org/project/quantwave-nn/)
+[![CI](https://github.com/lavs9/quantwave-nn/actions/workflows/ci.yml/badge.svg)](https://github.com/lavs9/quantwave-nn/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/lavs9/quantwave-nn/blob/main/LICENSE)
+
 PyTorch neural-network models, learnable **TIN / KAN / Fuzzy** autograd bridges, and leakage-free financial benchmarks built on top of [`quantwave`](https://github.com/lavs9/quantwave).
 
 ## Why a Separate Repo?
@@ -15,10 +20,16 @@ PyTorch neural-network models, learnable **TIN / KAN / Fuzzy** autograd bridges,
 ## Install
 
 ```bash
-pip install -e ".[dev]"
+pip install "quantwave-nn[torch]"
 ```
 
-Requires `quantwave>=0.14.0` (installed automatically from PyPI). For CPU-only PyTorch:
+Or without PyTorch (if you only need the `quantwave`-backed dataset / labeling / drift helpers):
+
+```bash
+pip install quantwave-nn
+```
+
+Requires `quantwave>=0.14.0` (installed automatically from PyPI). For CPU-only PyTorch development:
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -26,6 +37,24 @@ pip install -e ".[dev]"
 ```
 
 ## Quick Start
+
+```python
+from quantwave_nn import TinStemNet, build_fold_data, prepare_labels
+from quantwave_nn.benchmark import generate_multi_regime_ohlcv
+
+df = generate_multi_regime_ohlcv(n=1200)
+labeled, target_col, weights = prepare_labels(df, pt=0.015, sl=0.015, max_holding=10)
+fold = build_fold_data(
+    labeled,
+    feature_cols=["ret_1", "vol_20", "mom_5", "mom_20"],
+    target_col=target_col,
+    seq_len=16,
+    scaler_kind="rolling_zscore",
+)
+model = TinStemNet(seq_len=16, num_extra_features=len(fold.selected_features) - 1)
+```
+
+CLI benchmark and test suite:
 
 ```bash
 pytest -v
