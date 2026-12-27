@@ -138,10 +138,14 @@ class LearnableEmaLayer:
     Uses exact analytical ``dEMA/dspan`` gradients.
     """
 
-    def __new__(cls, initial_span: float = 10.0, min_span: float = 1.5, max_span: float = 200.0):
+    def __new__(
+        cls, initial_span: float = 10.0, min_span: float = 1.5, max_span: float = 200.0
+    ) -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
 
-        class _EmaFn(torch.autograd.Function):
+        class _EmaFn(base_fn):
             @staticmethod
             def forward(ctx: Any, prices: Any, span: Any) -> Any:
                 span_val = float(span.detach().clamp(min_span, max_span).item())
@@ -157,7 +161,7 @@ class LearnableEmaLayer:
                 d_span = (grad_output.to(grads_t.dtype) * grads_t).sum().reshape(())
                 return None, d_span
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.span = torch.nn.Parameter(
@@ -176,10 +180,14 @@ class LearnableRsiLayer:
     Uses exact analytical ``dRSI/dspan`` gradients.
     """
 
-    def __new__(cls, initial_span: float = 14.0, min_span: float = 2.0, max_span: float = 200.0):
+    def __new__(
+        cls, initial_span: float = 14.0, min_span: float = 2.0, max_span: float = 200.0
+    ) -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
 
-        class _RsiFn(torch.autograd.Function):
+        class _RsiFn(base_fn):
             @staticmethod
             def forward(ctx: Any, prices: Any, span: Any) -> Any:
                 span_val = float(span.detach().clamp(min_span, max_span).item())
@@ -195,7 +203,7 @@ class LearnableRsiLayer:
                 d_span = (grad_output.to(grads_t.dtype) * grads_t).sum().reshape(())
                 return None, d_span
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.span = torch.nn.Parameter(
@@ -223,10 +231,12 @@ class LearnableMacdLayer:
         initial_signal: float = 9.0,
         min_span: float = 1.5,
         max_span: float = 200.0,
-    ):
+    ) -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
 
-        class _MacdFn(torch.autograd.Function):
+        class _MacdFn(base_fn):
             @staticmethod
             def forward(
                 ctx: Any,
@@ -271,7 +281,7 @@ class LearnableMacdLayer:
                 d_sig = (gs * g_sig).sum().reshape(())
                 return None, d_fast, d_slow, d_sig
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.fast_span = torch.nn.Parameter(
@@ -296,10 +306,14 @@ class LearnableAtrLayer:
     Uses exact analytical ``dATR/dspan`` gradients over ``(high, low, close)``.
     """
 
-    def __new__(cls, initial_span: float = 14.0, min_span: float = 1.5, max_span: float = 200.0):
+    def __new__(
+        cls, initial_span: float = 14.0, min_span: float = 1.5, max_span: float = 200.0
+    ) -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
 
-        class _AtrFn(torch.autograd.Function):
+        class _AtrFn(base_fn):
             @staticmethod
             def forward(ctx: Any, highs: Any, lows: Any, closes: Any, span: Any) -> Any:
                 span_val = float(span.detach().clamp(min_span, max_span).item())
@@ -319,7 +333,7 @@ class LearnableAtrLayer:
                 d_span = (grad_output.to(grads_t.dtype) * grads_t).sum().reshape(())
                 return None, None, None, d_span
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.span = torch.nn.Parameter(
@@ -345,10 +359,12 @@ class LearnableBollingerLayer:
         num_std: float = 2.0,
         min_span: float = 2.0,
         max_span: float = 200.0,
-    ):
+    ) -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
 
-        class _BollingerFn(torch.autograd.Function):
+        class _BollingerFn(base_fn):
             @staticmethod
             def forward(ctx: Any, prices: Any, span: Any) -> tuple[Any, Any, Any, Any]:
                 span_val = float(span.detach().clamp(min_span, max_span).item())
@@ -404,7 +420,7 @@ class LearnableBollingerLayer:
                         total = total + (grad_out.to(anal.dtype) * anal).sum()
                 return None, total.reshape(())
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.span = torch.nn.Parameter(
@@ -430,10 +446,12 @@ class LearnableKalmanLayer:
         initial_r: float = 1.0,
         min_noise: float = 1e-6,
         max_noise: float = 100.0,
-    ):
+    ) -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
 
-        class _KalmanFn(torch.autograd.Function):
+        class _KalmanFn(base_fn):
             @staticmethod
             def forward(ctx: Any, observations: Any, q: Any, r: Any) -> Any:
                 q_val = float(q.detach().clamp(min_noise, max_noise).item())
@@ -460,7 +478,7 @@ class LearnableKalmanLayer:
                 dr = (grad_output.to(g_r.dtype) * g_r).sum().reshape(())
                 return None, dq, dr
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.q = torch.nn.Parameter(torch.tensor(float(initial_q), dtype=torch.float64))
@@ -479,8 +497,10 @@ class FuzzyEncodingLayer:
     exact analytical input gradients ``d(mu_k)/dx``.
     """
 
-    def __new__(cls, encoder: FuzzyEncoder | str = "rsi"):
+    def __new__(cls, encoder: FuzzyEncoder | str = "rsi") -> Any:
         torch = _require_torch()
+        base_fn: Any = torch.autograd.Function
+        base_mod: Any = torch.nn.Module
         if isinstance(encoder, str):
             presets = {
                 "rsi": FuzzyEncoder.rsi,
@@ -495,7 +515,7 @@ class FuzzyEncodingLayer:
             enc = encoder
         n_terms = len(enc.term_names())
 
-        class _FuzzyFn(torch.autograd.Function):
+        class _FuzzyFn(base_fn):
             @staticmethod
             def forward(ctx: Any, x: Any) -> Any:
                 flat = x.detach().cpu().double().reshape(-1).tolist()
@@ -513,7 +533,7 @@ class FuzzyEncodingLayer:
                 dx = (grad_output * derivs).sum(dim=-1)
                 return (dx,)
 
-        class _Module(torch.nn.Module):
+        class _Module(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.encoder = enc

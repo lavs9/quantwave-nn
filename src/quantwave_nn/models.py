@@ -47,11 +47,12 @@ class MlpNet:
         out_dim: int = 1,
         dropout: float = 0.0,
         num_layers: int = 2,
-    ):
+    ) -> Any:
         torch = _require_torch()
         nn = torch.nn
+        base_mod: Any = nn.Module
 
-        class _Net(nn.Module):
+        class _Net(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 layers: list[Any] = [nn.Flatten()]
@@ -83,12 +84,13 @@ class Conv1dNet:
         kernel_size: int = 3,
         num_layers: int = 2,
         dropout: float = 0.0,
-    ):
+    ) -> Any:
         torch = _require_torch()
         nn = torch.nn
+        base_mod: Any = nn.Module
         functional = torch.nn.functional
 
-        class _CausalConvBlock(nn.Module):
+        class _CausalConvBlock(base_mod):
             def __init__(self, in_ch: int, out_ch: int, k: int, dilation: int = 1) -> None:
                 super().__init__()
                 self.left_pad = (k - 1) * dilation
@@ -102,7 +104,7 @@ class Conv1dNet:
                 h = self.drop(self.act(self.conv(padded)))
                 return h + self.residual(x)
 
-        class _Net(nn.Module):
+        class _Net(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 blocks: list[Any] = []
@@ -137,11 +139,12 @@ class LstmNet:
         out_dim: int = 1,
         num_layers: int = 1,
         dropout: float = 0.0,
-    ):
+    ) -> Any:
         torch = _require_torch()
         nn = torch.nn
+        base_mod: Any = nn.Module
 
-        class _Net(nn.Module):
+        class _Net(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 lstm_drop = dropout if num_layers > 1 else 0.0
@@ -176,11 +179,12 @@ class CausalMHAttentionNet:
         num_layers: int = 1,
         dropout: float = 0.0,
         extra_pos_dim: int = 0,
-    ):
+    ) -> Any:
         torch = _require_torch()
         nn = torch.nn
+        base_mod: Any = nn.Module
 
-        class _Net(nn.Module):
+        class _Net(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.proj = nn.Linear(num_features, d_model)
@@ -238,11 +242,12 @@ class TinStemNet:
         out_dim: int = 1,
         use_fuzzy_rsi: bool = False,
         dropout: float = 0.0,
-    ):
+    ) -> Any:
         torch = _require_torch()
         nn = torch.nn
+        base_mod: Any = nn.Module
 
-        class _Net(nn.Module):
+        class _Net(base_mod):
             def __init__(self) -> None:
                 super().__init__()
                 self.ema = LearnableEmaLayer(initial_span=8.0)
@@ -251,6 +256,7 @@ class TinStemNet:
                 stem_dim = 2 + (self.fuzzy_rsi.num_terms if self.fuzzy_rsi is not None else 0)
                 in_dim = stem_dim + num_extra_features
                 self.backbone_name = backbone
+                self.backbone: Any
                 if backbone == "lstm":
                     self.backbone = LstmNet(in_dim, hidden=hidden, out_dim=out_dim, dropout=dropout)
                 elif backbone == "conv1d":

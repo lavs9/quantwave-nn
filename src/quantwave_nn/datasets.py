@@ -318,7 +318,7 @@ class QuantWaveTorchDataset:
         x: np.ndarray,
         y: np.ndarray,
         sample_weights_arr: np.ndarray | None = None,
-    ):
+    ) -> Any:
         try:
             import torch
             from torch.utils.data import Dataset
@@ -328,7 +328,9 @@ class QuantWaveTorchDataset:
                 "Install with `pip install 'quantwave-nn[torch]'`."
             ) from exc
 
-        class _Ds(Dataset):
+        base_ds: Any = Dataset
+
+        class _Ds(base_ds):
             def __init__(self) -> None:
                 self.x = torch.as_tensor(x, dtype=torch.float32)
                 self.y = torch.as_tensor(y, dtype=torch.float32)
@@ -362,8 +364,8 @@ def make_dataloaders(
 
     train_ds = QuantWaveTorchDataset(fold.x_train, fold.y_train, fold.w_train)
     test_ds = QuantWaveTorchDataset(fold.x_test, fold.y_test, fold.w_test)
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=shuffle_train)
-    test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False)
+    train_loader: Any = DataLoader(train_ds, batch_size=batch_size, shuffle=shuffle_train)
+    test_loader: Any = DataLoader(test_ds, batch_size=batch_size, shuffle=False)
     return train_loader, test_loader
 
 

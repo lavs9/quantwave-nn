@@ -215,7 +215,7 @@ def run_benchmark(
     min_len = min(len(bm.y_test), len(fwd_bm.y_test))
     oos_fwd_ret = fwd_bm.y_test[:min_len]
 
-    specs: list[tuple[str, torch.nn.Module, WindowedFoldData, bool]] = [
+    specs: list[tuple[str, Any, WindowedFoldData, bool]] = [
         ("MLP", MlpNet(seq_len, n_feat, hidden=32, dropout=0.1), bm, False),
         ("Conv1D", Conv1dNet(n_feat, channels=16, dropout=0.1), cm, False),
         ("LSTM", LstmNet(n_feat, hidden=24, dropout=0.1), bm, False),
