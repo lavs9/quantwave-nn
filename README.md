@@ -85,8 +85,9 @@ model = TinStemNet(seq_len=16, num_extra_features=len(fold.selected_features) - 
 ## Guides, Examples & Agent Skill
 
 - **[Recipes & Leakage Checklist](docs/recipes.md)** — scaler selection, TIN analytical gradients, KAN JSON round-trip to Rust/WASM, MoE gating, drift retraining, and common traps.
-- **[Examples (`examples/`)](examples/README.md)** — 6 standalone Python scripts covering every surface (`01_leakage_free_pipeline.py` through `06_volume_bars_and_multi_asset.py`).
-- **[Agent Skill (`skills/quantwave-nn/`)](skills/quantwave-nn/SKILL.md)** — installable skill teaching coding agents `quantwave-nn` workflows, layout rules, and leakage traps.
+- **[Architectures Guide](docs/architectures.md)** — comparison of `MlpNet`, `Conv1dNet`, `LstmNet`, `CausalMHAttentionNet`, `TinStemNet`, and `RegimeGatedEnsemble`.
+- **[Examples (`examples/`)](examples/README.md)** — 7 standalone Python scripts covering every surface (`01_leakage_free_pipeline.py` through `07_end_to_end_benchmark_custom.py`).
+- **[Agent Skill (`skills/quantwave-nn/`)](skills/quantwave-nn/SKILL.md)** — installable skill (+ [PITFALLS.md](skills/quantwave-nn/PITFALLS.md)) teaching coding agents `quantwave-nn` workflows, layout rules, and leakage traps.
 
 ## Benchmarks & Tests
 

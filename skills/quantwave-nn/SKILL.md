@@ -9,6 +9,8 @@ PyTorch models, learnable **TIN / KAN / Fuzzy** autograd bridges (with exact ana
 
 References:
 - Full recipes, scaler guide & leakage checklist → [../../docs/recipes.md](../../docs/recipes.md)
+- Architecture comparison & selection guide → [../../docs/architectures.md](../../docs/architectures.md)
+- Detailed silent leakage & dtype traps → [PITFALLS.md](PITFALLS.md)
 - Standalone runnable scripts → [../../examples/README.md](../../examples/README.md)
 - Upstream `quantwave` core/ML primitives → [quantwave](https://github.com/lavs9/quantwave)
 

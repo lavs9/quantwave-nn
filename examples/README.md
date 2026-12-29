@@ -10,6 +10,7 @@ Standalone Python examples covering every `quantwave-nn` workflow.
 | [`04_causal_backbones_and_moe.py`](04_causal_backbones_and_moe.py) | Yes | `Conv1dNet` causality perturbation test, `CausalMHAttentionNet` + `add_cyclical_encodings`, `TinStemNet`, `RegimeGatedEnsemble` |
 | [`05_revin_and_drift_loop.py`](05_revin_and_drift_loop.py) | No | `scaler_kind="revin"` + `denormalize_revin_predictions` + `DriftTriggeredRetrainer` |
 | [`06_volume_bars_and_multi_asset.py`](06_volume_bars_and_multi_asset.py) | No | `build_volume_bar_records` and 4D `build_multi_asset_fold` |
+| [`07_end_to_end_benchmark_custom.py`](07_end_to_end_benchmark_custom.py) | Yes | Programmatic `run_benchmark()` on synthetic or custom CSV/Parquet OHLCV with `PSR`/`DSR`/`PBO` |
 
 Run any script after `pip install -e ".[torch]"`:
 
